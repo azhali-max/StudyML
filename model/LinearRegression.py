@@ -6,10 +6,7 @@ from tools.Matriks import Matrik as mat
 from tools.Math import Math as math
 
 class LinearRegression:
-    def __init__(self, x: mat, y: mat):
-        self.x = x
-        self.y = y
-        
+       
     def trainTest(self, x, y, size = 0.25):
         x_train = []
         x_test = []
@@ -17,34 +14,39 @@ class LinearRegression:
         y_test = []
         
         train_length = 1 - size
-        train_index = self.x.col/train_length
-        test_index = self.x.col - train_index        
+        train_index = x.col/train_length
+        test_index = x.col - train_index        
         
-        if self.x.row == 1:
+        if x.row == 1:
             for i in range(train_index):
-                x_train[i] = self.x.array[i]                                
+                x_train[i] = x.array[i]                                
             for i in range(train_index+1, test_index):
-                x_test[i] = self.x.array[i]                                
+                x_test[i] = x.array[i]                                
         else:
-            for i in range(self.x.row):
+            for i in range(x.row):
                 for j in range(train_index):
-                    x_train[i][j] = self.x.array[i][j]
+                    x_train[i][j] = x.array[i][j]
                 for j in range(train_index+1, test_index):
-                    x_test[i][j] = self.x.array[i][j]
+                    x_test[i][j] = x.array[i][j]
         
         for i in range(train_index):
-            y_train[i] = self.y.array[i]
+            y_train[i] = y.array[i]
         for i in range(train_index+1, test_index):
-            y_test[i] = self.y.array[i]
+            y_test[i] = y.array[i]
             
         return(x_train, x_test, y_train, y_test)
         
     def fit(self, x, y):    
         if x.row == 1:
-            b = (x.col*math.sum(x * y) - (sum(x)*sum(y)))/(x.col*math.sum(x**2) - (sum(x))**2)
-            x_mean = math.mean(x)
-            y_mean = math.mean(y)
-            a = y_mean - x_mean*b
+            xy_sum = math.sum((x * y.transpose()).array)
+            x_sum = math.sum(x.array)
+            y_sum = math.sum(y.array)
+            x2_sum = math.sum((x**2).array)
+
+            b = (x.col * xy_sum - x_sum * y_sum) / (x.col * x2_sum - x_sum**2)
+            x_mean = math.mean(x.array)
+            y_mean = math.mean(y.array)
+            a = y_mean - x_mean * b
             self.b = b
             self.a = a
         else:
